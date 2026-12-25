@@ -33,8 +33,24 @@ Requires Python 3.10+, NumPy, pandas and SciPy.
 ```python
 import pandas as pd
 from xtabond2 import xtabond2, gmm, iv
+import requests
+import pandas as pd
 
-data = pd.read_stata("https://www.stata-press.com/data/r19/abdata.dta")
+url = "https://www.stata-press.com/data/r19/abdata.dta"
+file_path = "abdata.dta"
+
+# Download the Stata dataset
+response = requests.get(url, timeout=60)
+response.raise_for_status()
+
+with open(file_path, "wb") as f:
+    f.write(response.content)
+
+# Read the Stata dataset
+data = pd.read_stata(file_path)
+
+#data = pd.read_stata("https://www.stata-press.com/data/r19/abdata.dta")
+
 res = xtabond2(data, "n L.n L(0/1).(w k) yr*", ivar="id", tvar="year",
                gmmstyle=[gmm("L.(n w k)")], ivstyle=[iv("yr*", equation="level")],
                h=2, robust=True, twostep=True, small=True)
